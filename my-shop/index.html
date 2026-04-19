@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roox Market - Full System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        * { box-sizing: border-box; font-family: 'Kanit', sans-serif; transition: 0.3s; }
+        body { margin: 0; background-color: #f4f6f9; color: #333; overflow-x: hidden; }
+
+        /* Navbar */
+        nav {
+            background: white; padding: 10px 8%; display: flex;
+            justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000;
+        }
+        .logo { font-size: 1.6rem; font-weight: 700; color: #8e44ad; text-decoration: none; }
+        .logo span { color: #3498db; }
+        .user-section { display: flex; align-items: center; gap: 15px; }
+        .cart-btn { position: relative; cursor: pointer; background: #f8f9fa; padding: 8px 15px; border-radius: 12px; border: 1px solid #eee; display: flex; align-items: center; gap: 8px; }
+        #cart-count { background: #e74c3c; color: white; border-radius: 50%; padding: 2px 7px; font-size: 0.75rem; font-weight: bold; }
+        .wallet-info { background: #f4fdf4; padding: 8px 15px; border-radius: 30px; display: flex; align-items: center; gap: 8px; font-weight: 600; border: 1px solid #d4edda; color: #28a745; }
+        .user-btn { background: #2c3e50; color: white; padding: 8px 18px; border-radius: 12px; display: flex; align-items: center; gap: 10px; cursor: pointer; border: none; }
+
+        /* Dropdown */
+        .dropdown-content {
+            display: none; position: absolute; right: 0; top: 125%;
+            background: white; min-width: 180px; border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15); overflow: hidden; z-index: 1100;
+        }
+        .dropdown-content.show { display: block; }
+        .dropdown-content div { padding: 12px 20px; cursor: pointer; border-bottom: 1px solid #f8f9fa; display: flex; align-items: center; gap: 10px; }
+        .dropdown-content div:hover { background: #f4f6f9; }
+
+        /* สินค้า (Style ใหม่ตามรูป) */
+        .main-content { padding: 40px 8%; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
+        .product-card { background: #1a1a1a; border-radius: 4px; overflow: hidden; position: relative; color: white; }
+        .product-img-box { position: relative; height: 200px; background: #000; }
+        .product-img-box img { width: 100%; height: 100%; object-fit: cover; }
+        .discount-tag { position: absolute; bottom: 10px; right: 10px; background: #ff4a5a; color: white; padding: 2px 8px; border-radius: 4px; font-weight: bold; }
+        .product-info { padding: 15px; }
+        .id-badge { background: white; color: #ff4a5a; padding: 2px 8px; font-weight: bold; display: inline-block; margin-bottom: 10px; border-radius: 2px; }
+        .price-old { text-decoration: line-through; color: #666; font-size: 13px; }
+        .price-new { font-size: 20px; font-weight: bold; margin-bottom: 15px; }
+        .btn-add-cart { 
+            width: 100%; background: #ff4a5a; color: white; border: none; padding: 12px; font-weight: bold; cursor: pointer;
+            clip-path: polygon(0 0, 100% 0, 100% 70%, 95% 100%, 0 100%); 
+        }
+        .sold-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 10; }
+        .sold-banner { background: #0033ff; color: white; padding: 5px 30px; font-size: 24px; font-weight: 900; transform: rotate(-10deg); border: 2px solid white; }
+
+        /* Modal & เติมเงิน */
+        .modal { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); }
+        .modal-content { background: white; margin: 2% auto; padding: 25px; border-radius: 25px; width: 95%; max-width: 450px; text-align: center; color: #333; }
+        
+        .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0; }
+        .method-item { border: 2px solid #eee; padding: 12px; border-radius: 15px; cursor: pointer; font-size: 0.9rem; }
+        .method-item.active { border-color: #8e44ad; background: #f4eeff; }
+        .method-item i { display: block; font-size: 1.5rem; margin-bottom: 5px; }
+
+        .payment-detail { background: #f9f9f9; padding: 15px; border-radius: 15px; margin-bottom: 15px; display: none; text-align: left; }
+        .qr-area { text-align: center; display: none; }
+        
+        .file-input { margin: 10px 0; width: 100%; }
+        .btn-confirm { width: 100%; background: #27ae60; color: white; border: none; padding: 12px; border-radius: 12px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+   /* สไตล์ของหน้าต่างรายละเอียดสินค้า */
+.detail-modal {
+    display: none;
+    position: fixed;
+    z-index: 10001;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(8px);
+}
+
+.detail-content {
+    background: #222;
+    color: white;
+    margin: 5% auto;
+    padding: 0;
+    width: 90%;
+    max-width: 600px;
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #444;
+}
+
+.detail-img {
+    width: 100%;
+    height: 300px;
+    object-fit: cover;
+}
+
+.detail-body {
+    padding: 25px;
+}
+
+.detail-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #8e44ad;
+    margin-bottom: 10px;
+}
+
+.detail-text {
+    color: #ccc;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    white-space: pre-line; /* ทำให้ขึ้นบรรทัดใหม่ตามที่พิมพ์มา */
+}
+
+.close-detail {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 30px;
+    cursor: pointer;
+    color: white;
+    text-shadow: 0 0 10px rgba(0,0,0,0.5);
+}
+   </style>
+</head>
+<body onload="renderData()">
+
+    <nav>
+        <a href="#" class="logo">ROOX<span>MARKET</span></a>
+        <div class="user-section">
+            <div class="cart-btn" onclick="toggleCart()">
+                <i class="fas fa-shopping-basket"></i> <span id="cart-count">0</span>
+            </div>
+            <div class="wallet-info"><i class="fas fa-coins"></i> <span id="balance-text">฿ 0</span></div>
+            <div style="position: relative;">
+                <button class="user-btn" onclick="toggleDropdown()">
+                    <i class="fas fa-user-circle"></i> <span id="user-display-name">Loading...</span>
+                </button>
+                <div id="myDropdown" class="dropdown-content">
+                    <div onclick="openTopup()"><i class="fas fa-wallet"></i> เติมเงิน</div>
+                    <div onclick="handleLogout()" style="color: #e74c3c;"><i class="fas fa-power-off"></i> ออกจากระบบ</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="product-grid">
+            <div class="product-card">
+                <div class="product-img-box">
+                    <img src="https://via.placeholder.com/400x300/222/fff?text=ID+VIP">
+                    <div class="discount-tag">-90%</div>
+                </div>
+                <div class="product-info">
+                    <div class="id-badge">รหัส: #581</div>
+                    <p style="color:#bbb; font-size:14px; margin-bottom:10px;">ไอดีไก่ตัน 6 หมัด แรร์ไอเทม</p>
+                    <div class="price-old">3,000.00฿.-</div>
+                    <div class="price-new">ราคา : 300.00฿.-</div>
+                    <button class="btn-add-cart" onclick="addToCart('ไอดีไก่ตัน 6 หมัด', 300)">เพิ่มลงตะกร้า</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="topupModal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-top:0;">เติมเงินเข้าระบบ</h3>
+            <div class="method-grid">
+                <div class="method-item" onclick="selectPay('promptpay')"><i class="fas fa-qrcode" style="color:#003d6b;"></i> พร้อมเพย์</div>
+                <div class="method-item" onclick="selectPay('wallet')"><i class="fas fa-mobile-alt" style="color:#ff5722;"></i> วอเลท</div>
+                <div class="method-item" onclick="selectPay('bank')"><i class="fas fa-university" style="color:#3498db;"></i> ธนาคาร</div>
+                <div class="method-item" onclick="selectPay('card')"><i class="fas fa-credit-card" style="color:#9b59b6;"></i> บัตรเติมเงิน</div>
+            </div>
+
+            <div id="detail-bank" class="payment-detail">
+                <strong>ธนาคารกสิกรไทย (K-Bank)</strong><br>
+                เลขบัญชี: <span style="color:#8e44ad; font-weight:bold;">123-4-56789-0</span><br>
+                ชื่อบัญชี: นายสมชาย ขายดี
+            </div>
+
+            <div id="detail-wallet" class="payment-detail">
+                <strong>TrueMoney Wallet</strong><br>
+                เบอร์วอเลท: <span style="color:#ff5722; font-weight:bold;">088-xxx-xxxx</span><br>
+                ชื่อบัญชี: สมชาย ขายดี
+            </div>
+
+            <div id="qr-area" class="qr-area">
+                <img id="qr-img" src="" width="180" style="border:5px solid #eee; border-radius:10px;">
+                <p style="font-size:12px; color:#666;">สแกนเพื่อชำระเงิน</p>
+            </div>
+
+            <div style="text-align:left; margin-top:10px;">
+                <label style="font-size:13px; font-weight:bold;">ระบุจำนวนเงิน:</label>
+                <input type="number" id="topupAmt" placeholder="เช่น 300" style="margin-top:5px;">
+                
+                <label style="font-size:13px; font-weight:bold;">อัปโหลดสลิปเงินโอน:</label>
+                <input type="file" class="file-input" accept="image/*">
+            </div>
+
+            <button class="btn-confirm" onclick="confirmTopup()">ยืนยันการโอนเงิน</button>
+            <p onclick="closeTopup()" style="cursor:pointer; color:gray; font-size:14px; margin-top:15px;">ยกเลิก</p>
+        </div>
+    </div>
+
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-top:0;"><i class="fas fa-shopping-cart"></i> ตะกร้าของฉัน</h3>
+            <div id="cart-list" style="margin:20px 0; text-align:left;"></div>
+            <div style="display:flex; justify-content:space-between; font-weight:bold; border-top:1px solid #eee; padding-top:10px;">
+                <span>รวมทั้งหมด:</span> <span id="cart-total" style="color:#8e44ad;">0</span>
+            </div>
+            <button class="btn-confirm" onclick="checkout()">ชำระเงินทันที</button>
+            <p onclick="toggleCart()" style="cursor:pointer; color:gray; margin-top:15px;">ปิดหน้าต่าง</p>
+        </div>
+    </div>
+
+    <script>
+       let cart = []; // ต้องประกาศตัวแปรตะกร้าไว้ด้านบนสุด
+
+function renderData() {
+    // 1. ดึงชื่อผู้ใช้จากหน้า Login (ชื่อกุญแจต้องตรงกัน)
+    const userName = localStorage.getItem('userName') || "สมาชิก";
+    document.getElementById('user-display-name').innerText = userName;
+    
+    // 2. ดึงยอดเงิน
+    const balance = localStorage.getItem('userBalance') || 0;
+    document.getElementById('balance-text').innerText = "฿ " + balance;
+    
+    // 3. ดึงสินค้าจากหน้าแอดมิน (shopProducts)
+    const products = JSON.parse(localStorage.getItem('shopProducts') || "[]");
+    const grid = document.querySelector('.product-grid');
+    
+    if(products.length > 0) {
+        grid.innerHTML = "";
+        products.forEach((p, index) => {
+            grid.innerHTML += `
+            <div class="product-card" style="cursor: pointer;" onclick="showProductDetail(${index})">
+                <div class="product-img-box">
+                    <img src="${p.img}">
+                </div>
+                <div class="product-info">
+                    <p style="font-weight:bold; margin-bottom:5px;">${p.name}</p>
+                    <p style="font-size:12px; color:#aaa; margin-bottom:10px;">คลิกเพื่อดูรายละเอียด...</p>
+                    <div class="price-new">฿ ${p.price}</div>
+                    <button class="btn-add-cart" onclick="event.stopPropagation(); addToCartByIndex(${index})">เพิ่มลงตะกร้า</button>
+                </div>
+            </div>`;
+        });
+    } else {
+        grid.innerHTML = "<p style='color:gray;'>ยังไม่มีสินค้าในขณะนี้</p>";
+    }
+}
+
+// ฟังก์ชันเพิ่มลงตะกร้า (ใช้ Index เพื่อความแม่นยำ)
+function addToCartByIndex(index) {
+    const products = JSON.parse(localStorage.getItem('shopProducts') || "[]");
+    const item = products[index];
+
+    if(item) {
+        cart.push({
+            name: item.name,
+            price: parseInt(item.price)
+        });
+        updateCart(); // อัปเดตตัวเลขตะกร้า
+        alert("เพิ่ม " + item.name + " ลงตะกร้าแล้ว!");
+    }
+}
+
+// อัปเดตจำนวนและรายการในตะกร้า
+function updateCart() {
+    const cartCount = document.getElementById('cart-count');
+    const cartList = document.getElementById('cart-list');
+    const cartTotal = document.getElementById('cart-total');
+
+    if(cartCount) cartCount.innerText = cart.length;
+
+    if(cartList) {
+        cartList.innerHTML = cart.length === 0 ? "ไม่มีสินค้าในตะกร้า" : "";
+        let total = 0;
+        cart.forEach((item, i) => {
+            total += item.price;
+            cartList.innerHTML += `
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px; border-bottom:1px solid #eee; padding-bottom:5px;">
+                    <span>${item.name}</span>
+                    <span>฿${item.price} <i class="fas fa-trash" onclick="removeFromCart(${i})" style="color:red; cursor:pointer; margin-left:10px;"></i></span>
+                </div>
+            `;
+        });
+        if(cartTotal) cartTotal.innerText = "฿ " + total;
+    }
+}
+
+function removeFromCart(i) {
+    cart.splice(i, 1);
+    updateCart();
+}
+
+// ฟังก์ชันสั่งซื้อ (Checkout)
+function checkout() {
+    if(cart.length === 0) return alert("กรุณาเลือกสินค้าก่อนครับ");
+
+    let total = cart.reduce((sum, item) => sum + item.price, 0);
+    let balance = parseInt(localStorage.getItem('userBalance') || 0);
+
+    if(balance >= total) {
+        // หักเงิน
+        localStorage.setItem('userBalance', balance - total);
+        
+        // บันทึกประวัติส่งไปหน้าแอดมิน
+        let history = JSON.parse(localStorage.getItem('purchaseHistory') || "[]");
+        const userName = localStorage.getItem('userName') || "สมาชิก";
+
+        cart.forEach(item => {
+            history.push({
+                user: userName,
+                name: item.name,
+                price: item.price,
+                date: new Date().toLocaleString()
+            });
+        });
+
+        localStorage.setItem('purchaseHistory', JSON.stringify(history));
+        
+        alert("🎉 สั่งซื้อสำเร็จ!");
+        cart = []; // ล้างตะกร้า
+        updateCart();
+        renderData(); // อัปเดตยอดเงินหน้าจอ
+        toggleCart(); // ปิดหน้าต่างตะกร้า
+    } else {
+        alert("ยอดเงินไม่พอ! กรุณาเติมเงินก่อนครับ");
+    }
+}
+// ฟังก์ชันเปิด Modal รายละเอียด
+function showProductDetail(index) {
+    const products = JSON.parse(localStorage.getItem('shopProducts') || "[]");
+    const p = products[index];
+
+    document.getElementById('modal-img').src = p.img;
+    document.getElementById('modal-title').innerText = p.name;
+    document.getElementById('modal-desc').innerText = p.detail || "ไม่มีรายละเอียดสินค้า";
+    document.getElementById('modal-price').innerText = "฿ " + p.price;
+    
+    // ตั้งค่าปุ่มซื้อใน Modal
+    document.getElementById('modal-buy-btn').onclick = function() {
+        addToCartByIndex(index);
+        closeProductDetail();
+    };
+
+    document.getElementById('productDetailModal').style.display = 'block';
+}
+
+// ฟังก์ชันปิด Modal
+function closeProductDetail() {
+    document.getElementById('productDetailModal').style.display = 'none';
+}
+
+// ปิด Modal เมื่อคลิกพื้นหลังข้างนอก
+window.onclick = function(event) {
+    const modal = document.getElementById('productDetailModal');
+    if (event.target == modal) {
+        closeProductDetail();
+    }
+}
+        function toggleDropdown() { document.getElementById("myDropdown").classList.toggle("show"); }
+        function openTopup() { document.getElementById('topupModal').style.display = 'block'; }
+        function closeTopup() { document.getElementById('topupModal').style.display = 'none'; }
+        function toggleCart() { 
+            const m = document.getElementById('cartModal');
+            m.style.display = (m.style.display === 'block') ? 'none' : 'block';
+        }
+
+        // ระบบเลือกช่องทางเติมเงิน
+        function selectPay(type) {
+            document.querySelectorAll('.payment-detail, .qr-area').forEach(d => d.style.display = 'none');
+            document.querySelectorAll('.method-item').forEach(i => i.classList.remove('active'));
+            
+            if(type === 'bank') document.getElementById('detail-bank').style.display = 'block';
+            if(type === 'wallet') document.getElementById('detail-wallet').style.display = 'block';
+            if(type === 'promptpay' || type === 'card') {
+                document.getElementById('qr-area').style.display = 'block';
+                document.getElementById('qr-img').src = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" + type;
+            }
+            event.currentTarget.classList.add('active');
+        }
+
+        function addToCart(name, price) {
+            cart.push({name, price});
+            updateCart();
+            alert("เพิ่มสินค้าลงตะกร้าแล้ว!");
+        }
+
+        function updateCart() {
+            const list = document.getElementById('cart-list');
+            const totalDisp = document.getElementById('cart-total');
+            document.getElementById('cart-count').innerText = cart.length;
+            list.innerHTML = cart.length === 0 ? "ไม่มีสินค้าในตะกร้า" : "";
+            let sum = 0;
+            cart.forEach(i => {
+                sum += i.price;
+                list.innerHTML += `<div style="display:flex; justify-content:space-between; padding:5px 0;"><span>${i.name}</span><span>฿${i.price}</span></div>`;
+            });
+            totalDisp.innerText = "฿ " + sum;
+        }
+
+     function confirmTopup() {
+    let amt = parseInt(document.getElementById('topupAmt').value);
+    let fileInput = document.querySelector('.file-input'); // ช่องเลือกไฟล์สลิป
+
+    if(amt > 0 && fileInput.files.length > 0) {
+        // 1. ดึงข้อมูลรายการทั้งหมดที่มีอยู่ในเบราว์เซอร์มาเก็บในตัวแปร
+        let currentRequests = JSON.parse(localStorage.getItem('topupRequests') || "[]");
+
+        // 2. สร้างข้อมูลการเติมเงินของลูกค้าคนนี้
+        let newRequest = {
+            id: Date.now(), // ใช้เลขเวลาเป็น ID กันซ้ำ
+            user: localStorage.getItem('userName') || "ลูกค้าทั่วไป",
+            amount: amt,
+            time: new Date().toLocaleString(),
+            status: "รออนุมัติ"
+        };
+
+        // 3. เอาข้อมูลใหม่ใส่เพิ่มเข้าไปในรายการเดิม
+        currentRequests.push(newRequest);
+
+        // 4. บันทึกกลับลงไปในเบราว์เซอร์ (เพื่อให้หน้า Admin มาดึงไปได้)
+        localStorage.setItem('topupRequests', JSON.stringify(currentRequests));
+
+        alert("✅ ส่งข้อมูลให้แอดมินแล้ว! กรุณารอแอดมินตรวจสอบ");
+        closeTopup();
+    } else {
+        alert("กรุณากรอกยอดเงินและเลือกไฟล์สลิป");
+    }
+}
+// ฟังก์ชันซื้อสินค้าที่ต้องแก้ไข
+function checkout() {
+    // 1. ดึงข้อมูลสินค้าที่อยู่ในตะกร้า (หรือตัวแปรที่เก็บค่าสินค้าที่เลือก)
+    // สมมติว่าสินค้าที่คุณกดเลือกถูกเก็บไว้ในตัวแปรชื่อ cart
+    if (cart.length === 0) return alert("ไม่มีสินค้าในตะกร้า");
+
+    let total = 0;
+    cart.forEach(item => total += item.price);
+
+    let balance = parseInt(localStorage.getItem('userBalance') || 0);
+
+    if (balance >= total) {
+        localStorage.setItem('userBalance', balance - total);
+
+        // 2. ส่วนสำคัญ: บันทึกประวัติการซื้อให้ตรงกับสินค้าที่ซื้อจริง
+        let history = JSON.parse(localStorage.getItem('purchaseHistory') || "[]");
+
+        cart.forEach(item => {
+            history.push({
+                user: localStorage.getItem('userName') || "ลูกค้าทั่วไป",
+                name: item.name,   // <--- ใช้ชื่อจากตัวสินค้าที่กดซื้อจริงๆ
+                price: item.price, // <--- ใช้ราคาจากตัวสินค้าจริงๆ
+                date: new Date().toLocaleString()
+            });
+        });
+
+        localStorage.setItem('purchaseHistory', JSON.stringify(history));
+
+        alert("🎉 ชำระเงินสำเร็จ!");
+        cart = []; // ล้างตะกร้า
+        updateCart();
+        renderData();
+        toggleCart();
+    } else {
+        alert("เงินไม่พอ กรุณาเติมเงินก่อนครับ");
+    }
+
+}
+        function handleLogout() { localStorage.clear(); window.location.href='login.html'; }
+    </script>
+<div id="productDetailModal" class="detail-modal">
+    <div class="detail-content">
+        <span class="close-detail" onclick="closeProductDetail()">&times;</span>
+        <img id="modal-img" class="detail-img" src="">
+        <div class="detail-body">
+            <div id="modal-title" class="detail-title">ชื่อสินค้า</div>
+            <div id="modal-desc" class="detail-text">รายละเอียดสินค้า...</div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div id="modal-price" style="font-size: 22px; font-weight: bold; color: #27ae60;">฿ 0.00</div>
+                <button id="modal-buy-btn" class="btn-confirm" style="width: auto; padding: 10px 30px;">ลงตะกร้า</button>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

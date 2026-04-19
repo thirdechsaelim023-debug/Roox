@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สมัครสมาชิก - ROOX MARKET</title>
+    
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        * { box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { 
+            margin: 0; display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; background: linear-gradient(135deg, #00c6ff, #0072ff); 
+        }
+        .container { 
+            background: white; padding: 30px; border-radius: 25px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2); width: 90%; max-width: 420px; text-align: center; 
+        }
+        h2 { color: #2c3e50; margin-bottom: 5px; font-weight: 500; }
+        p { color: #7f8c8d; font-size: 0.9rem; margin-bottom: 25px; }
+
+        /* Social Buttons Layout */
+        .social-group { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 20px; }
+        
+        .fb-btn { 
+            background: #1877F2; color: white; border: none; padding: 10px; 
+            width: 100%; border-radius: 8px; cursor: pointer; font-size: 0.95rem;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: 0.3s;
+        }
+        .fb-btn:hover { background: #145dbf; transform: translateY(-2px); }
+
+        .divider { margin: 25px 0; color: #bbb; display: flex; align-items: center; font-size: 0.8rem; }
+        .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: #eee; margin: 0 10px; }
+
+        /* Form Styling */
+        .input-group { text-align: left; margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 0.85rem; color: #34495e; margin-bottom: 5px; margin-left: 5px; }
+        input { 
+            width: 100%; padding: 12px 15px; border: 2px solid #f1f1f1; 
+            border-radius: 12px; outline: none; transition: 0.3s; font-size: 1rem;
+        }
+        input:focus { border-color: #0072ff; background: #f9f9f9; }
+
+        .btn-reg { 
+            width: 100%; padding: 14px; background: #2c3e50; color: white; 
+            border: none; border-radius: 12px; cursor: pointer; font-weight: bold; 
+            font-size: 1rem; margin-top: 10px; transition: 0.3s;
+        }
+        .btn-reg:hover { background: #1a252f; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        
+        .login-link { margin-top: 20px; font-size: 0.9rem; color: #7f8c8d; }
+        .login-link a { color: #0072ff; text-decoration: none; font-weight: 500; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>สร้างบัญชีใหม่</h2>
+        <p>เริ่มต้นการใช้งาน ROOX MARKET ของคุณ</p>
+        
+        <div class="social-group">
+            <div id="g_id_onload"
+                 data-client_id="82813923123-prvofudeqm3u62s27lh4kapkec0ss270.apps.googleusercontent.com"
+                 data-context="signup"
+                 data-ux_mode="popup"
+                 data-callback="handleCredentialResponse"
+                 data-auto_prompt="false">
+            </div>
+            <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="outline" data-text="signup_with" data-size="large" data-width="400"></div>
+
+            <button class="fb-btn" onclick="fbSignup()">
+                <i class="fab fa-facebook-square fa-lg"></i> ต่อด้วย Facebook
+            </button>
+        </div>
+
+        <div class="divider">หรือกรอกรายละเอียด</div>
+
+        <form onsubmit="manualSignup(event)">
+            <div class="input-group">
+                <label>ชื่อผู้ใช้งาน</label>
+                <input type="text" id="regUser" placeholder="เช่น roox_gamer" required>
+            </div>
+            <div class="input-group">
+                <label>รหัสผ่าน</label>
+                <input type="password" id="regPass" placeholder="รหัสผ่าน 6 ตัวขึ้นไป" required>
+            </div>
+            <button type="submit" class="btn-reg">สมัครสมาชิก</button>
+        </form>
+
+        <div class="login-link">
+            มีบัญชีอยู่แล้ว? <a href="login.html">เข้าสู่ระบบ</a>
+        </div>
+    </div>
+
+    <script>
+        // 1. จัดการการสมัครผ่าน Google (ของจริง)
+        function handleCredentialResponse(response) {
+            console.log("Google Account Linked");
+            localStorage.setItem('userName', 'สมาชิก Google');
+            localStorage.setItem('isRegistered', 'true');
+            alert("สมัครสมาชิกด้วย Google สำเร็จ!");
+            window.location.href = 'login.html';
+        }
+
+        // 2. จำลองการสมัครผ่าน Facebook
+        function fbSignup() {
+            const width = 500, height = 600;
+            const left = (screen.width/2)-(width/2), top = (screen.height/2)-(height/2);
+            // สมมติว่าเปิดหน้าต่างจำลองของ Facebook
+            window.open('https://www.facebook.com', 'FBAuth', `width=${width},height=${height},left=${left},top=${top}`);
+            
+            // รอสักพักแล้วจำลองว่าเสร็จสิ้น
+            setTimeout(() => {
+                localStorage.setItem('userName', 'สมาชิก Facebook');
+                localStorage.setItem('isRegistered', 'true');
+                alert("เชื่อมต่อ Facebook สำเร็จ!");
+                window.location.href = 'login.html';
+            }, 3000);
+        }
+
+        // 3. จัดการการสมัครแบบกรอกข้อมูลเอง
+        function manualSignup(e) {
+            e.preventDefault();
+            const user = document.getElementById('regUser').value;
+            const pass = document.getElementById('regPass').value;
+            
+            // เก็บข้อมูลลง LocalStorage
+            localStorage.setItem('userName', user);
+            localStorage.setItem('userPass', pass);
+            localStorage.setItem('isRegistered', 'true');
+
+            alert("สร้างบัญชีสำเร็จ! ยินดีต้อนรับคุณ " + user);
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

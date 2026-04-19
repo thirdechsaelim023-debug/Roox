@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Roox Admin - Full Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Kanit', sans-serif; background: #f0f2f5; margin: 0; display: flex; }
+        .sidebar { width: 250px; background: #2c3e50; color: white; height: 100vh; padding: 20px; position: fixed; }
+        .main-content { margin-left: 280px; padding: 30px; width: calc(100% - 310px); }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        
+        .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px; }
+        .stat-item { background: white; padding: 20px; border-radius: 15px; text-align: center; border-bottom: 5px solid #8e44ad; }
+        .stat-item h2 { margin: 10px 0 0; color: #2c3e50; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; color: #666; }
+        
+        .badge-success { background: #d4edda; color: #155724; padding: 5px 10px; border-radius: 5px; font-size: 12px; font-weight: bold; }
+        .btn-action { padding: 8px 15px; border-radius: 8px; border: none; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body onload="initAdmin()">
+
+    <div class="sidebar">
+        <h2>Admin Dashboard</h2>
+        <hr style="opacity: 0.2;">
+        <p><i class="fas fa-chart-line"></i> ภาพรวมระบบ</p>
+        <p><i class="fas fa-box"></i> จัดการสินค้า</p>
+        <p><i class="fas fa-history"></i> รายการสั่งซื้อ</p>
+        <button onclick="location.href='index.html'" style="width:100%; margin-top:20px; padding:10px; cursor:pointer;">🏠 ไปหน้าเว็บลูกค้า</button>
+    </div>
+
+    <div class="main-content">
+        <div class="stat-grid">
+            <div class="stat-item">
+                <small><i class="fas fa-users"></i> สมาชิก</small>
+                <h2 id="user-count">0</h2>
+            </div>
+            <div class="stat-item" style="border-color: #3498db;">
+                <small><i class="fas fa-shopping-cart"></i> คำสั่งซื้อสำเร็จ</small>
+                <h2 id="order-count">0</h2>
+            </div>
+            <div class="stat-item" style="border-color: #27ae60;">
+                <small><i class="fas fa-money-bill-wave"></i> รายได้ทั้งหมด</small>
+                <h2 id="total-revenue">0 ฿</h2>
+            </div>
+            <div class="stat-item" style="border-color: #f1c40f;">
+                <small><i class="fas fa-wallet"></i> ยอดรออนุมัติ</small>
+                <h2 id="pending-count">0 ฿</h2>
+            </div>
+        </div>
+
+        <div class="card">
+    <h3><i class="fas fa-plus"></i> เพิ่มสินค้าใหม่</h3>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; gap:10px;">
+            <input type="text" id="p-name" placeholder="ชื่อสินค้า" style="flex:2;">
+            <input type="number" id="p-price" placeholder="ราคา">
+            <input type="text" id="p-img" placeholder="ลิงก์รูปภาพ (ถ้ามี)">
+        </div>
+        <textarea id="p-detail" placeholder="รายละเอียดสินค้า (เช่น เลเวลเท่าไหร่, มีดาบอะไรบ้าง...)" style="padding:10px; border-radius:8px; border:1px solid #ddd; font-family:'Kanit'; min-height:80px;"></textarea>
+        <button onclick="addProduct()" class="btn-action" style="background:#8e44ad; color:white; width:100%;">เพิ่มสินค้าเข้าสู่ระบบ</button>
+    </div>
+</div>
+
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3><i class="fas fa-check-circle" style="color:#27ae60;"></i> รายการสั่งซื้อที่สำเร็จ</h3>
+                <button onclick="clearHistory()" style="background:none; border:none; color:#e74c3c; cursor:pointer; font-size:13px;">[ ล้างประวัติ ]</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ชื่อลูกค้า</th>
+                        <th>สินค้าที่ซื้อ</th>
+                        <th>ยอดชำระ</th>
+                        <th>วันที่/เวลา</th>
+                        <th>สถานะ</th>
+                    </tr>
+                </thead>
+                <tbody id="order-history-table">
+                    </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3><i class="fas fa-university"></i> รายการแจ้งโอนเงิน (รออนุมัติ)</h3>
+            <table id="topup-table">
+                <thead><tr><th>ลูกค้า</th><th>ยอดเงิน</th><th>เวลา</th><th>จัดการ</th></tr></thead>
+                <tbody id="topup-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function initAdmin() {
+            renderStats();
+            renderOrders();
+            renderTopups();
+        }
+
+        function renderStats() {
+            // นับสมาชิก
+            document.getElementById('user-count').innerText = localStorage.getItem('userName') ? "1 คน" : "0 คน";
+            
+            // ยอดขายรวม
+            const history = JSON.parse(localStorage.getItem('purchaseHistory') || "[]");
+            let revenue = history.reduce((sum, item) => sum + item.price, 0);
+            document.getElementById('order-count').innerText = history.length + " รายการ";
+            document.getElementById('total-revenue').innerText = revenue + " ฿";
+        }
+
+        function renderOrders() {
+            const history = JSON.parse(localStorage.getItem('purchaseHistory') || "[]");
+            const tbody = document.getElementById('order-history-table');
+            tbody.innerHTML = history.length === 0 ? "<tr><td colspan='5' style='text-align:center;'>ยังไม่มีรายการขาย</td></tr>" : "";
+            
+            history.reverse().forEach(order => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${order.user || 'ลูกค้า'}</strong></td>
+                        <td>${order.name}</td>
+                        <td style="color:#27ae60; font-weight:bold;">${order.price} ฿</td>
+                        <td><small>${order.date}</small></td>
+                        <td><span class="badge-success">สำเร็จ</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderTopups() {
+            const reqs = JSON.parse(localStorage.getItem('topupRequests') || "[]");
+            const tbody = document.getElementById('topup-tbody');
+            let pendingTotal = 0;
+            tbody.innerHTML = reqs.length === 0 ? "<tr><td colspan='4' style='text-align:center;'>ไม่มีรายการค้าง</td></tr>" : "";
+            
+            reqs.forEach(r => {
+                pendingTotal += r.amount;
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${r.user}</td>
+                        <td>${r.amount} ฿</td>
+                        <td>${r.time}</td>
+                        <td><button onclick="approve(${r.id}, ${r.amount})" class="btn-action" style="background:#27ae60; color:white;">อนุมัติเงิน</button></td>
+                    </tr>
+                `;
+            });
+            document.getElementById('pending-count').innerText = pendingTotal + " ฿";
+        }
+
+       function addProduct() {
+    const name = document.getElementById('p-name').value;
+    const price = parseInt(document.getElementById('p-price').value);
+    const detail = document.getElementById('p-detail').value; // เพิ่มการดึงข้อมูลรายละเอียด
+    const img = document.getElementById('p-img').value || "https://via.placeholder.com/150/333/fff?text=ID";
+
+    if(name && price && detail) {
+        let products = JSON.parse(localStorage.getItem('shopProducts') || "[]");
+        products.push({ 
+            name: name, 
+            price: price, 
+            detail: detail, // บันทึกรายละเอียดลงไปด้วย
+            img: img 
+        });
+        localStorage.setItem('shopProducts', JSON.stringify(products));
+        alert("เพิ่มสินค้าและรายละเอียดสำเร็จ!");
+        location.reload();
+    } else {
+        alert("กรุณากรอก ชื่อ ราคา และรายละเอียดให้ครบถ้วน");
+    }
+}
+
+        function approve(id, amount) {
+            let bal = parseInt(localStorage.getItem('userBalance') || 0);
+            localStorage.setItem('userBalance', bal + amount);
+            let reqs = JSON.parse(localStorage.getItem('topupRequests') || "[]");
+            reqs = reqs.filter(x => x.id !== id);
+            localStorage.setItem('topupRequests', JSON.stringify(reqs));
+            alert("อนุมัติเงินสำเร็จ!");
+            initAdmin();
+        }
+
+        function clearHistory() {
+            if(confirm("คุณต้องการล้างประวัติการสั่งซื้อทั้งหมดใช่หรือไม่?")) {
+                localStorage.removeItem('purchaseHistory');
+                initAdmin();
+            }
+        }
+    </script>
+</body>
+</html>

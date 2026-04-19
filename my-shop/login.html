@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เข้าสู่ระบบ - ROOX MARKET</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { 
+            margin: 0; display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; background: linear-gradient(135deg, #8e44ad, #3498db); 
+        }
+        .container { 
+            background: white; padding: 40px; border-radius: 25px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2); width: 90%; max-width: 380px; text-align: center; 
+        }
+        h2 { color: #2c3e50; margin-bottom: 10px; font-weight: 500; }
+        p { color: #7f8c8d; font-size: 0.9rem; margin-bottom: 30px; }
+        .input-group { text-align: left; margin-bottom: 15px; }
+        input { 
+            width: 100%; padding: 14px 15px; border: 2px solid #f1f1f1; 
+            border-radius: 12px; outline: none; transition: 0.3s; font-size: 1rem;
+        }
+        input:focus { border-color: #3498db; background: #f9f9f9; }
+        .btn-login { 
+            width: 100%; padding: 14px; background: #2c3e50; color: white; 
+            border: none; border-radius: 12px; cursor: pointer; font-weight: bold; 
+            font-size: 1rem; margin-top: 10px; transition: 0.3s;
+        }
+        .btn-login:hover { background: #1a252f; transform: translateY(-2px); }
+        .footer-links { margin-top: 25px; font-size: 0.9rem; color: #7f8c8d; }
+        .footer-links a { color: #3498db; text-decoration: none; font-weight: 500; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>เข้าสู่ระบบ</h2>
+        <p>ยินดีต้อนรับสู่ Roox Market</p>
+        <form onsubmit="goToIndex(event)">
+            <div class="input-group">
+                <input type="text" id="user_input" placeholder="ชื่อผู้ใช้งาน" required>
+            </div>
+            <div class="input-group">
+                <input type="password" placeholder="รหัสผ่าน" required>
+            </div>
+            <button type="submit" class="btn-login">เข้าสู่ระบบ</button>
+        </form>
+    </div>
+    <script>
+        function goToIndex(e) {
+            e.preventDefault();
+            const username = document.getElementById('user_input').value;
+            localStorage.setItem('userName', username); // เก็บชื่อไว้ใช้หน้า Index
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

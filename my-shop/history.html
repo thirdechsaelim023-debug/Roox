@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ประวัติการซื้อ - ROOX MARKET</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Kanit', sans-serif; background: #f0f2f5; margin: 0; padding: 40px 8%; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+        h2 { color: #8e44ad; display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #f0f2f5; padding-bottom: 15px; }
+        .item { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid #f9f9f9; }
+        .item-info h4 { margin: 0; color: #2c3e50; }
+        .item-info span { font-size: 0.85rem; color: #999; }
+        .price { color: #e74c3c; font-weight: 600; }
+        .back-btn { display: inline-block; margin-top: 25px; text-decoration: none; color: #3498db; font-weight: 500; }
+        .back-btn:hover { text-decoration: underline; }
+        .empty { text-align: center; padding: 50px; color: #ccc; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2><i class="fas fa-history"></i> ประวัติการสั่งซื้อ</h2>
+        <div id="history-list">
+            </div>
+        <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> กลับไปหน้าร้านค้า</a>
+    </div>
+
+    <script>
+        window.onload = function() {
+            const historyList = document.getElementById('history-list');
+            const data = JSON.parse(localStorage.getItem('purchaseHistory') || "[]");
+
+            if (data.length === 0) {
+                historyList.innerHTML = '<div class="empty"><i class="fas fa-shopping-basket fa-3x"></i><p>ยังไม่มีประวัติการซื้อ</p></div>';
+            } else {
+                // แสดงประวัติจากล่าสุดไปเก่าสุด
+                data.reverse().forEach(item => {
+                    historyList.innerHTML += `
+                        <div class="item">
+                            <div class="item-info">
+                                <h4>${item.name}</h4>
+                                <span><i class="far fa-clock"></i> ${item.date}</span>
+                            </div>
+                            <div class="price">฿ ${item.price}</div>
+                        </div>
+                    `;
+                });
+            }
+        };
+    </script>
+</body>
+</html>
